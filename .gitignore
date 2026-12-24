@@ -1,0 +1,15 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+
+# Built in CI (static ffmpeg for Android)
+build-ffmpeg-work/
+app/src/main/assets/ffmpeg
+
+# Misc
+.DS_Store
+*.log

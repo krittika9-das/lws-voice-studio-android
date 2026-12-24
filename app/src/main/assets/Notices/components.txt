@@ -1,0 +1,9 @@
+Python 3.12.10 embeddable packages from https://www.python.org/ftp/python/3.12.10/
+See runtime32 and runtime64 LICENSE.txt and packages/*.dist-info for individual licenses and versions.
+edge-tts https://github.com/rany2/edge-tts
+imageio-ffmpeg 0.8.2 https://pypi.org/project/imageio-ffmpeg/0.8.2/
+Unmodified FFmpeg binaries provided with imageio-ffmpeg and invoked separately.
+FFmpeg source releases https://ffmpeg.org/releases/
+https://ffmpeg.org/releases/ffmpeg-4.2.2.tar.xz
+https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+For build options and license details run the relevant FFmpeg executable with -buildconf and -L.
