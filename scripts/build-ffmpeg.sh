@@ -156,4 +156,7 @@ make -j"$(nproc)"
 "$STRIP" -o "$ROOT/dist/ffmpeg" ffmpeg
 
 echo "==> Done: $ROOT/dist/ffmpeg"
-"$ROOT/dist/ffmpeg" -version | head -1
+# It is an arm64 Android binary, so it can't run on the x86_64 runner:
+# verify it with `file` instead.
+file "$ROOT/dist/ffmpeg"
+"$STRIP" --version > /dev/null 2>&1 || true
