@@ -47,9 +47,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install build Python 3.12
         run: |
           sudo apt-get update
