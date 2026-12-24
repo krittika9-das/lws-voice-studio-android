@@ -7,7 +7,7 @@ on:
 
 jobs:
   ffmpeg:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           path: build-ffmpeg-work/dist/ffmpeg
 
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: ffmpeg
     steps:
       - name: Checkout
