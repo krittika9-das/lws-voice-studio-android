@@ -37,6 +37,13 @@ export CFLAGS="-Os -fPIC"
 export CPPFLAGS="-I$PREFIX/include"
 export LDFLAGS="-L$PREFIX/lib"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
+# Cross toolchain must be exported so EVERY configure (ogg/vorbis/lame)
+# uses the Android compiler, not the host gcc.
+export CC="$TC/bin/${HOST}-clang"
+export CXX="$TC/bin/${HOST}-clang++"
+export AR="$TC/bin/llvm-ar"
+export RANLIB="$TC/bin/llvm-ranlib"
+export STRIP="$TC/bin/llvm-strip"
 
 echo "==> libogg $OGG_VERSION"
 cd "$ROOT/src"
