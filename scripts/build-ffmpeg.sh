@@ -65,6 +65,44 @@ cd "lame-$LAME_VERSION"
 make -j"$(nproc)"
 make install
 
+echo "==> Ensuring pkg-config files"
+# LAME does not install a .pc file, and FFmpeg finds libmp3lame through
+# pkg-config, so provide one pointing at our static build.
+if [ ! -f "$PREFIX/lib/pkgconfig/lame.pc" ]; then
+    cat > "$PREFIX/lib/pkgconfig/lame.pc" <<EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+Name: lame
+Description: LAME MP3 encoder
+Version: $LAME_VERSION
+Libs: -L\${libdir} -lmp3lame
+Cflags: -I\${includedir}
+EOF
+fi
+# Safety net: if the other libraries skipped their .pc files, write them.
+for pc in ogg vorbis vorbisenc; do
+    if [ ! -f "$PREFIX/lib/pkgconfig/$pc.pc" ]; then
+        case "$pc" in
+            ogg)      LIBS="-L\${libdir} -logg" ;;
+            vorbis)   LIBS="-L\${libdir} -lvorbis -lvorbisenc -logg" ;;
+            vorbisenc) LIBS="-L\${libdir} -lvorbisenc -logg" ;;
+        esac
+        cat > "$PREFIX/lib/pkgconfig/$pc.pc" <<EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+Name: $pc
+Description: $pc
+Version: 1.0
+Libs: $LIBS
+Cflags: -I\${includedir}
+EOF
+    fi
+done
+
 echo "==> FFmpeg $FFMPEG_VERSION"
 cd "$ROOT/src"
 curl -fsSL -o ffmpeg.tar.gz "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.gz"
