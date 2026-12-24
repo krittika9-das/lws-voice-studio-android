@@ -72,11 +72,48 @@ cd "lame-$LAME_VERSION"
 make -j"$(nproc)"
 make install
 
-echo "==> Ensuring pkg-config files"
-# LAME does not install a .pc file, and FFmpeg finds libmp3lame through
-# pkg-config, so provide one pointing at our static build.
-if [ ! -f "$PREFIX/lib/pkgconfig/lame.pc" ]; then
-    cat > "$PREFIX/lib/pkgconfig/lame.pc" <<EOF
+echo "==> Writing clean pkg-config files"
+# LAME does not install a .pc file, and libvorbis's installed .pc files
+# carry "Requires: ogg" and no -lm, which trips FFmpeg's pkg-config
+# checks when linking statically. So write clean, self-contained .pc
+# files for all four libraries (this also survives every rebuild).
+cat > "$PREFIX/lib/pkgconfig/ogg.pc" <<EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+Name: ogg
+Description: Ogg bitstream library
+Version: $OGG_VERSION
+Libs: -L\${libdir} -logg -lm
+Cflags: -I\${includedir}
+EOF
+
+cat > "$PREFIX/lib/pkgconfig/vorbis.pc" <<EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+Name: vorbis
+Description: Vorbis codec library
+Version: $VORBIS_VERSION
+Libs: -L\${libdir} -lvorbis -logg -lm
+Cflags: -I\${includedir}
+EOF
+
+cat > "$PREFIX/lib/pkgconfig/vorbisenc.pc" <<EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+Name: vorbisenc
+Description: Vorbis encoding library
+Version: $VORBIS_VERSION
+Libs: -L\${libdir} -lvorbisenc -lvorbis -logg -lm
+Cflags: -I\${includedir}
+EOF
+
+cat > "$PREFIX/lib/pkgconfig/lame.pc" <<EOF
 prefix=$PREFIX
 exec_prefix=\${prefix}
 libdir=\${prefix}/lib
@@ -84,31 +121,13 @@ includedir=\${prefix}/include
 Name: lame
 Description: LAME MP3 encoder
 Version: $LAME_VERSION
-Libs: -L\${libdir} -lmp3lame
+Libs: -L\${libdir} -lmp3lame -lm
 Cflags: -I\${includedir}
 EOF
-fi
-# Safety net: if the other libraries skipped their .pc files, write them.
-for pc in ogg vorbis vorbisenc; do
-    if [ ! -f "$PREFIX/lib/pkgconfig/$pc.pc" ]; then
-        case "$pc" in
-            ogg)      LIBS="-L\${libdir} -logg" ;;
-            vorbis)   LIBS="-L\${libdir} -lvorbis -lvorbisenc -logg" ;;
-            vorbisenc) LIBS="-L\${libdir} -lvorbisenc -logg" ;;
-        esac
-        cat > "$PREFIX/lib/pkgconfig/$pc.pc" <<EOF
-prefix=$PREFIX
-exec_prefix=\${prefix}
-libdir=\${prefix}/lib
-includedir=\${prefix}/include
-Name: $pc
-Description: $pc
-Version: 1.0
-Libs: $LIBS
-Cflags: -I\${includedir}
-EOF
-    fi
-done
+
+echo "==> pkg-config sanity check"
+pkg-config --modversion ogg vorbis vorbisenc lame
+pkg-config --libs vorbisenc lame
 
 echo "==> FFmpeg $FFMPEG_VERSION"
 cd "$ROOT/src"
