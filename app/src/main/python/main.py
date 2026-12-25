@@ -29,10 +29,66 @@ def _setup():
     # Data files (silence mp3s, profile.jpg) are copied here from assets.
     studio.ROOT = pathlib.Path(assets)
 
+    _setup_ffmpeg(studio, home, bin_dir)
+
     # The app shows the UI itself, so don't try to open a browser.
     import webbrowser
     webbrowser.open = lambda url: False
     return studio
+
+
+def _setup_ffmpeg(studio, home, bin_dir):
+    """Point studio.ffmpeg_path() at the executable copy of ffmpeg.
+
+    Android 10+ blocks executing files from the app's writable home
+    directory (files/bin/ffmpeg -> PermissionError), so ffmpeg is packaged
+    as lib/arm64-v8a/libffmpeg.so and extracted by the OS to
+    nativeLibraryDir, where execution is allowed.
+    """
+    native_dir = ""
+    marker = os.path.join(home, "native_lib_dir.txt")
+    try:
+        with open(marker, "r", encoding="utf-8") as f:
+            native_dir = f.read().strip()
+    except OSError:
+        pass
+
+    candidates = []
+    if native_dir:
+        candidates.append(os.path.join(native_dir, "libffmpeg.so"))
+    # Fallback: look for the native lib directory next to the APK path
+    # reported by Android via /proc/self/maps (libchaquopy_java.so lives there).
+    candidates.extend(_scan_native_dirs())
+
+    for path in candidates:
+        if path and os.path.isfile(path) and os.access(path, os.X_OK):
+            studio.ffmpeg_path = lambda p=path: p
+            # Also expose it as `ffmpeg` on PATH for shutil.which('ffmpeg').
+            try:
+                os.makedirs(bin_dir, exist_ok=True)
+                link = os.path.join(bin_dir, "ffmpeg")
+                if os.path.lexists(link):
+                    os.remove(link)
+                os.symlink(path, link)
+            except OSError:
+                pass
+            return
+
+
+def _scan_native_dirs():
+    """Find nativeLibraryDir via the mapped libchaquopy_java.so path."""
+    found = []
+    try:
+        with open("/proc/self/maps", "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if "libchaquopy_java.so" in line:
+                    path = line.split()[-1]
+                    d = os.path.dirname(path)
+                    if d and d not in found:
+                        found.append(d)
+    except OSError:
+        pass
+    return [os.path.join(d, "libffmpeg.so") for d in found]
 
 
 def start():

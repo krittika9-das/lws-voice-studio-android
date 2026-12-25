@@ -95,12 +95,25 @@ public class MainActivity extends Activity {
     }
 
     private void copyAssets() {
-        copyAsset("ffmpeg", new File(getFilesDir(), "bin/ffmpeg"));
         copyAsset("silence_500.mp3", new File(getFilesDir(), "assets/silence_500.mp3"));
         copyAsset("silence_1000.mp3", new File(getFilesDir(), "assets/silence_1000.mp3"));
         copyAsset("silence_2000.mp3", new File(getFilesDir(), "assets/silence_2000.mp3"));
         copyAsset("silence_3000.mp3", new File(getFilesDir(), "assets/silence_3000.mp3"));
         copyAsset("profile.jpg", new File(getFilesDir(), "assets/profile.jpg"));
+
+        // ffmpeg is shipped as lib/arm64-v8a/libffmpeg.so and extracted to
+        // nativeLibraryDir, because Android 10+ refuses to execute binaries
+        // from the writable app home directory (files/bin/ffmpeg -> EACCES).
+        try {
+            File marker = new File(getFilesDir(), "native_lib_dir.txt");
+            try (FileOutputStream out = new FileOutputStream(marker)) {
+                out.write(getApplicationInfo().nativeLibraryDir.getBytes("UTF-8"));
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "could not write native_lib_dir.txt", e);
+        }
+        // Remove the old, non-executable copy left by earlier versions.
+        new File(getFilesDir(), "bin/ffmpeg").delete();
     }
 
     private void copyAsset(String asset, File target) {
@@ -112,9 +125,6 @@ public class MainActivity extends Activity {
                 byte[] buffer = new byte[8192];
                 int read;
                 while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-            }
-            if ("ffmpeg".equals(asset)) {
-                target.setExecutable(true, true);
             }
         } catch (Exception e) {
             Log.e(TAG, "copyAsset failed: " + asset, e);
