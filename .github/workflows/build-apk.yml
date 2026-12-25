@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   ffmpeg:
     runs-on: ubuntu-24.04
@@ -52,6 +55,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3.12 python3.12-venv
           python3.12 --version
+
+      - name: Ensure fixed signing key
+        run: |
+          if [ ! -f app/lws-debug.p12 ]; then
+            keytool -genkeypair -v -keystore app/lws-debug.p12 -storetype PKCS12 \
+              -alias lws -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=LWS Voice Studio, O=Learn With Shohagh, C=BD"
+            git add app/lws-debug.p12
+            git -c user.name="github-actions[bot]" \
+                -c user.email="github-actions[bot]@users.noreply.github.com" \
+                commit -m "Add fixed signing key so APK updates install in place"
+            git push origin HEAD:main
+          fi
 
       - name: Download FFmpeg
         uses: actions/download-artifact@v4

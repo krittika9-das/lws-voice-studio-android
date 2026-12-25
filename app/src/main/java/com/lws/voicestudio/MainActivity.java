@@ -58,6 +58,8 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
@@ -100,6 +102,32 @@ public class MainActivity extends Activity {
                             "ফাইল পিকার খোলা যায়নি", Toast.LENGTH_SHORT).show();
                     return true;
                 }
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog,
+                                          boolean isUserGesture, android.os.Message resultMsg) {
+                // target="_blank" links (e.g. "Manage API keys") come here:
+                // capture the URL and open it in the phone's default browser.
+                if (resultMsg == null || !(resultMsg.obj instanceof WebView.WebViewTransport)) {
+                    return false;
+                }
+                WebView helper = new WebView(MainActivity.this);
+                helper.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        Uri uri = request.getUrl();
+                        v.post(v::destroy);
+                        if (!openExternally(uri) && uri != null && webView != null) {
+                            runOnUiThread(() -> webView.loadUrl(uri.toString()));
+                        }
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(helper);
+                resultMsg.sendToTarget();
+                return true;
             }
 
             @Override
