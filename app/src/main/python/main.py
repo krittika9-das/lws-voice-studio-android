@@ -40,12 +40,13 @@ def _setup():
     # names, social links, promo ribbon or ads (studio.py stays untouched).
     import branding
     branding.apply(studio)
-    # Multi-character Fish voices, dialogue up to 20 speakers and persistent
-    # settings (studio.py itself stays untouched).
+    # v3.0 extras: character presets, name-based dialogue, pronunciation
+    # dictionary, background music + Studio Clear, history manager, backup,
+    # TXT import/draft (studio.py itself stays untouched).
     import features
     features.apply(studio)
 
-    # Data files (silence mp3s, profile.jpg) are copied here from assets.
+    # Data files (silence mp3s, profile.jpg, music/*.mp3) are copied here from assets.
     studio.ROOT = pathlib.Path(assets)
 
     _setup_ffmpeg(studio, home, bin_dir)

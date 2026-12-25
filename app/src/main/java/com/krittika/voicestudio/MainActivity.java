@@ -12,6 +12,7 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -64,6 +65,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        webView.addJavascriptInterface(new KrittikaNative(), "KrittikaNative");
         setContentView(webView);
 
         webView.setWebViewClient(new WebViewClient() {
@@ -150,11 +152,12 @@ public class MainActivity extends Activity {
                 "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" +
                         "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;" +
                         "align-items:center;justify-content:center;font-family:sans-serif;" +
-                        "background:linear-gradient(135deg,#4c3de2,#8b3df0);color:#fff}" +
-                        ".m{font-size:64px;margin-bottom:14px}.t{font-size:22px;font-weight:800}" +
-                        ".s{margin-top:10px;opacity:.85;font-size:15px}</style></head>" +
-                        "<body><div class='m'>🎙️</div><div class='t'>Krittika Voice Studio</div>" +
-                        "<div class='s'>Krittika Studio</div></body></html>",
+                        "background:linear-gradient(160deg,#ffa726,#e65100 55%,#7b1e0a);color:#fff}" +
+                        ".m{font-size:78px;line-height:1;margin-bottom:12px;color:#ffe49c;" +
+                        "text-shadow:0 4px 18px rgba(70,14,0,.45)}.t{font-size:24px;font-weight:800}" +
+                        ".s{margin-top:8px;opacity:.9;font-size:15px;color:#ffe9c4}</style></head>" +
+                        "<body><div class='m'>ॐ</div><div class='t'>Krittika Voice Studio</div>" +
+                        "<div class='s'>भारतीय स्वर · Indian &amp; Hindu Voice Studio</div></body></html>",
                 "text/html", "utf-8", null);
 
         // Start Python + the local server off the UI thread so the app
@@ -177,6 +180,62 @@ public class MainActivity extends Activity {
                 });
             }
         }, "lws-python-start").start();
+    }
+
+
+    /** JS bridge: native Android share sheet for generated MP3 / SRT files. */
+    private class KrittikaNative {
+        @JavascriptInterface
+        public void share(String url, String filename) {
+            runOnUiThread(() -> {
+                try {
+                    shareFile(url);
+                } catch (Exception e) {
+                    Log.e(TAG, "share failed", e);
+                    Toast.makeText(MainActivity.this, "শেয়ার করা যায়নি", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    private static final java.util.regex.Pattern SHARE_URL = java.util.regex.Pattern.compile(
+            "^/output/(voice_[A-Za-z0-9_\\-]+\\.(?:mp3|srt))$");
+
+    private void shareFile(String url) throws Exception {
+        String path = Uri.parse(url == null ? "" : url).getPath();
+        java.util.regex.Matcher m = SHARE_URL.matcher(path == null ? "" : path);
+        if (!m.matches()) throw new Exception("Invalid share url");
+        String name = m.group(1);
+        File src = new File(new File(getFilesDir(), "KrittikaStudio/output"), name);
+        if (!src.isFile()) {
+            Toast.makeText(this, "ফাইলটি পাওয়া যায়নি।", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        File dir = new File(getCacheDir(), "share");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("share cache dir");
+        File[] old = dir.listFiles();
+        if (old != null) {
+            for (File f : old) {
+                if (!f.getName().equals(name)) f.delete();
+            }
+        }
+        File dst = new File(dir, name);
+        try (InputStream in = new java.io.FileInputStream(src);
+             OutputStream out = new FileOutputStream(dst)) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        }
+        Uri contentUri = ShareProvider.getUriForFile(name);
+        String mime = guessMime(name);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("application/x-subrip".equals(mime) ? "text/plain" : mime);
+        send.putExtra(Intent.EXTRA_STREAM, contentUri);
+        send.putExtra(Intent.EXTRA_SUBJECT, name);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent chooser = Intent.createChooser(send, "শেয়ার করুন");
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(chooser);
     }
 
     /** Localhost stays in the WebView; everything else opens in the phone's browser/apps. */
@@ -230,6 +289,8 @@ public class MainActivity extends Activity {
         copyAsset("silence_2000.mp3", new File(getFilesDir(), "assets/silence_2000.mp3"));
         copyAsset("silence_3000.mp3", new File(getFilesDir(), "assets/silence_3000.mp3"));
         copyAsset("profile.jpg", new File(getFilesDir(), "assets/profile.jpg"));
+        copyAsset("music/bansuri.mp3", new File(getFilesDir(), "assets/music/bansuri.mp3"));
+        copyAsset("music/temple.mp3", new File(getFilesDir(), "assets/music/temple.mp3"));
 
         // ffmpeg is shipped as lib/arm64-v8a/libffmpeg.so and extracted to
         // nativeLibraryDir, because Android 10+ refuses to execute binaries
