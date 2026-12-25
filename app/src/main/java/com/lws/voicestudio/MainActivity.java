@@ -14,6 +14,7 @@ import android.webkit.ConsoleMessage;
 import android.webkit.DownloadListener;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private volatile int serverPort = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,21 +60,46 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         setContentView(webView);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openExternally(request.getUrl());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternally(Uri.parse(url));
+            }
+        });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
-                startActivityForResult(intent, FILE_CHOOSER_REQUEST);
-                return true;
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception e) {
+                    Log.e(TAG, "file chooser failed", e);
+                    filePathCallback = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this,
+                            "ফাইল পিকার খোলা যায়নি", Toast.LENGTH_SHORT).show();
+                    return true;
+                }
             }
 
             @Override
@@ -90,8 +117,83 @@ public class MainActivity extends Activity {
             }
         });
 
-        int port = Python.getInstance().getModule("main").callAttr("start").toInt();
-        webView.loadUrl("http://127.0.0.1:" + port);
+        // Show a branded loading screen until the local Python server is up.
+        webView.loadDataWithBaseURL(null,
+                "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+                        "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;" +
+                        "align-items:center;justify-content:center;font-family:sans-serif;" +
+                        "background:linear-gradient(135deg,#4c3de2,#8b3df0);color:#fff}" +
+                        ".m{font-size:64px;margin-bottom:14px}.t{font-size:22px;font-weight:800}" +
+                        ".s{margin-top:10px;opacity:.85;font-size:15px}</style></head>" +
+                        "<body><div class='m'>🎙️</div><div class='t'>LWS Voice Studio</div>" +
+                        "<div class='s'>চালু হচ্ছে…</div></body></html>",
+                "text/html", "utf-8", null);
+
+        // Start Python + the local server off the UI thread so the app
+        // stays responsive (ChaquoPy startup can take a few seconds).
+        new Thread(() -> {
+            try {
+                int port = Python.getInstance().getModule("main").callAttr("start").toInt();
+                serverPort = port;
+                runOnUiThread(() -> webView.loadUrl("http://127.0.0.1:" + port));
+            } catch (Throwable t) {
+                Log.e(TAG, "Python start failed", t);
+                runOnUiThread(() -> {
+                    String msg = android.text.TextUtils.htmlEncode(String.valueOf(t));
+                    webView.loadDataWithBaseURL(null,
+                            "<html><body style='font-family:sans-serif;padding:24px'>" +
+                                    "<h3>LWS Voice Studio could not start</h3>" +
+                                    "<pre style='white-space:pre-wrap'>" + msg + "</pre>" +
+                                    "</body></html>",
+                            "text/html", "utf-8", null);
+                });
+            }
+        }, "lws-python-start").start();
+    }
+
+    /** Localhost stays in the WebView; everything else opens in the phone's browser/apps. */
+    private boolean openExternally(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        if (("http".equals(scheme) || "https".equals(scheme))
+                && "127.0.0.1".equals(host)
+                && uri.getPort() == serverPort) {
+            // Download links for generated files: save straight to Downloads
+            // (the HTML5 `download` attribute is unreliable inside WebView).
+            String path = uri.getPath();
+            if (path != null && isMediaFile(path)) {
+                saveDownload(uri.toString(), null);
+                return true;
+            }
+            return false;
+        }
+        if (!"http".equals(scheme) && !"https".equals(scheme)) {
+            // Block unexpected schemes inside the WebView.
+            return true;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception e) {
+            Toast.makeText(this, "কোনো ব্রাউজার পাওয়া যায়নি", Toast.LENGTH_SHORT).show();
+        }
+        return true;
+    }
+
+    private static boolean isMediaFile(String path) {
+        String p = path.toLowerCase(java.util.Locale.ROOT);
+        return p.endsWith(".mp3") || p.endsWith(".srt") || p.endsWith(".wav")
+                || p.endsWith(".m4a") || p.endsWith(".ogg");
+    }
+
+    private static String guessMime(String filename) {
+        String f = filename.toLowerCase(java.util.Locale.ROOT);
+        if (f.endsWith(".mp3")) return "audio/mpeg";
+        if (f.endsWith(".wav")) return "audio/wav";
+        if (f.endsWith(".m4a")) return "audio/mp4";
+        if (f.endsWith(".ogg")) return "audio/ogg";
+        if (f.endsWith(".srt")) return "application/x-subrip";
+        return "application/octet-stream";
     }
 
     private void copyAssets() {
@@ -136,9 +238,12 @@ public class MainActivity extends Activity {
             try {
                 String filename = Uri.parse(url).getLastPathSegment();
                 if (filename == null || filename.isEmpty()) filename = "audio.mp3";
+                String mime = (mimeType == null || mimeType.isEmpty()
+                        || "application/octet-stream".equals(mimeType))
+                        ? guessMime(filename) : mimeType;
                 byte[] bytes = fetchBytes(url);
                 if (bytes == null) return;
-                saveToDownloads(filename, mimeType, bytes);
+                saveToDownloads(filename, mime, bytes);
                 final String name = filename;
                 runOnUiThread(() -> Toast.makeText(this,
                         "সেভ হয়েছে: Downloads/LWSVoiceStudio/" + name,
@@ -198,8 +303,19 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (filePathCallback != null) {
-                filePathCallback.onReceiveValue(
-                        resultCode == RESULT_OK && data != null ? new Uri[]{data.getData()} : null);
+                Uri[] results = null;
+                if (resultCode == RESULT_OK && data != null) {
+                    if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                        int n = data.getClipData().getItemCount();
+                        results = new Uri[n];
+                        for (int i = 0; i < n; i++) {
+                            results[i] = data.getClipData().getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{data.getData()};
+                    }
+                }
+                filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
             }
         } else {

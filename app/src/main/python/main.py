@@ -16,6 +16,15 @@ def _setup():
     assets = os.path.join(home, "assets")
     bin_dir = os.path.join(home, "bin")
 
+    # Android has no system CA bundle that Python's OpenSSL can read, so
+    # HTTPS (Edge TTS, Google backup, Fish Audio) would fail verification.
+    # certifi is bundled by Chaquopy's pip step -> point OpenSSL at it.
+    try:
+        import certifi
+        os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    except Exception:
+        pass
+
     # studio.py stores profiles/output under %LOCALAPPDATA% on Windows;
     # on Android that is the app's internal storage (same as HOME).
     os.environ["LOCALAPPDATA"] = home
