@@ -6,11 +6,12 @@ LWS Voice Studio Portable; `studio.py` **এক লাইনও বদলান�
 
 - সব ভয়েস (বাংলা, English, हिन्दी) — ফ্রি Microsoft নিউরাল ভয়েস (edge-tts)
 - Emotion, Insert Pause, ভয়েস Preview, History, থিম
-- Dialogue মোড (২–৩ স্পিকার)
+- Dialogue মোড — **২০ স্পিকার পর্যন্ত**, প্রত্যেকের জন্য আলাদা ভয়েস (Edge বা Fish character)
 - Google ব্যাকআপ ভয়েস
-- **Fish Audio** — API Key, Test Key, Model ID, ভয়েস Clone (Windows-এর মতোই)
+- **Fish Audio** — API Key (একবার দিলেই অটো-সেভ), Test Key, **অনেকগুলো Character Voice Model** (নাম + Voice Model ID, ঐচ্ছিক নিজের API key), ভয়েস Clone
 - Video → Audio (বান্ডেল করা FFmpeg দিয়ে, Windows-এর মতো একই ফরম্যাট: MP3/WAV/M4A/OGG)
 - MP3 + SRT ডাউনলোড → ফোনের **Downloads/KrittikaVoiceStudio** ফোল্ডারে সেভ হয়
+- **Character Dialogue** — একাধিক Fish character দিয়ে এক অডিওতে অনেক মানুষের কথা, এক ফাইলে (MP3 + SRT)
 
 অ্যাপটা **ব্রাউজার নয়** — নিজস্ব ফুল-স্ক্রিন অ্যাপ উইন্ডোয় UI চলে, ঠিক Windows-এর
 .exe-এর মতো।
@@ -79,7 +80,9 @@ LWS-Voice-Studio-Android/
 │     ├─ java/.../MainActivity.java   # WebView-এ UI, Downloads-এ সেভ, ফাইল আপলোড
 │     ├─ python/
 │     │  ├─ studio.py           # ★ Windows থেকে হুবহু, অপরিবর্তিত
-│     │  └─ main.py             # শুধু লঞ্চার: ফোল্ডার/পোর্ট/ffmpeg PATH ঠিক করে
+│     │  ├─ branding.py         # runtime-এ HTML ক্লিন + Krittika Studio ব্র্যান্ডিং
+│     │  ├─ features.py         # একাধিক Fish character, ২০ স্পিকার Dialogue, স্থায়ী সেটিংস
+│     │  └─ main.py             # লঞ্চার: ফোল্ডার/পোর্ট/ffmpeg/SSL সার্টিফিকেট
 │     └─ assets/                # ffmpeg (CI-তে তৈরি), silence_*.mp3, profile.jpg
 ├─ scripts/build-ffmpeg.sh      # static FFmpeg (arm64) + libmp3lame + libvorbis বিল্ড
 ├─ scripts/make-icon.py         # নতুন মাইক লোগো + adaptive icon জেনারেটর
@@ -93,8 +96,10 @@ LWS-Voice-Studio-Android/
 - **ভয়েস ও প্রিভিউতে ইন্টারনেট লাগে** (Windows-এর মতোই)। লেখা edge-tts/Fish-এ যায়।
 - **Video → Audio স্থানীয়ভাবে** — অ্যাপের ভেতরের FFmpeg দিয়ে, কোনো ইন্টারনেট লাগে না।
 - MP3/SRT অ্যাপের ভেতরে `Downloads/KrittikaVoiceStudio/` ফোল্ডারে সেভ হয়।
-- Fish Audio-র API Key/Model ID অ্যাপের নিজস্ব স্টোরেজে সেভ হয় (Windows-এর
-  `%LOCALAPPDATA%`-এর মতো)।
+- Fish Audio-র API Key, সব Character (নাম + Voice Model ID + ঐচ্ছিক API key) ও
+  History অ্যাপের প্রাইভেট স্টোরেজ `files/KrittikaStudio/`-এ স্থায়ীভাবে সেভ থাকে —
+  অ্যাপ বন্ধ/রিস্টার্ট/আপডেটে হারায় না, আর আপনি Clear/🗑️ না চাপলে (বা অ্যাপ ডেটা
+  ক্লিয়ার/আনইনস্টল না করলে) মুছবে না।
 - প্রথম চালুতে অল্পক্ষণ "চালু হচ্ছে"-এর মতো থাকতে পারে — এক-দুই সেকেন্ডে UI খুলবে।
 
 ## 🛠️ সমস্যা হলে
