@@ -1,8 +1,9 @@
-"""LWS Voice Studio — Android app launcher.
+"""Krittika Voice Studio — Android app launcher.
 
-studio.py itself is copied from the Windows version and runs UNCHANGED.
-This file only points it at the right folders on Android and tells the
-app which port to open in its WebView.
+studio.py itself is copied from the original Windows version and runs
+UNCHANGED. branding.py cleans its HTML at runtime for Krittika Studio, and
+this file only points it at the right folders on Android and tells the app
+which port to open in its WebView.
 """
 import os
 import pathlib
@@ -35,6 +36,11 @@ def _setup():
         os.environ["PATH"] = bin_dir + os.pathsep + current
 
     import studio
+    # Clean the original HTML: Krittika Studio branding only, no third-party
+    # names, social links, promo ribbon or ads (studio.py stays untouched).
+    import branding
+    branding.apply(studio)
+
     # Data files (silence mp3s, profile.jpg) are copied here from assets.
     studio.ROOT = pathlib.Path(assets)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the LWS Voice Studio app icon (all Android densities + adaptive icon).
+"""Draw the Krittika Voice Studio app icon (all Android densities + adaptive icon).
 
 Run from the project root:  python3 scripts/make-icon.py
 Needs Pillow + numpy (both available on the build phone).
@@ -117,6 +117,11 @@ def main():
                     ("xxhdpi", 324), ("xxxhdpi", 432)]:
         fg.append((f"mipmap-{d}/ic_launcher_foreground.png", size))
     save_sizes(master, fg)
+
+    # Header avatar served at /profile.jpg = the new mic logo (no old photo)
+    avatar = ROOT / "app" / "src" / "main" / "assets" / "profile.jpg"
+    master.resize((512, 512), Image.LANCZOS).save(avatar, "JPEG", quality=92, optimize=True)
+    print("wrote", avatar.relative_to(ROOT), 512)
 
 
 if __name__ == "__main__":

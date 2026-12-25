@@ -58,12 +58,12 @@ jobs:
 
       - name: Ensure fixed signing key
         run: |
-          if [ ! -f app/lws-debug.p12 ]; then
-            keytool -genkeypair -v -keystore app/lws-debug.p12 -storetype PKCS12 \
-              -alias lws -keyalg RSA -keysize 2048 -validity 10000 \
+          if [ ! -f app/krittika-debug.p12 ]; then
+            keytool -genkeypair -v -keystore app/krittika-debug.p12 -storetype PKCS12 \
+              -alias krittika -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass android -keypass android \
-              -dname "CN=LWS Voice Studio, O=Learn With Shohagh, C=BD"
-            git add app/lws-debug.p12
+              -dname "CN=Krittika Voice Studio, O=Krittika Studio, C=BD"
+            git add app/krittika-debug.p12
             git -c user.name="github-actions[bot]" \
                 -c user.email="github-actions[bot]@users.noreply.github.com" \
                 commit -m "Add fixed signing key so APK updates install in place"
@@ -92,5 +92,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LWS-Voice-Studio-APK
+          name: Krittika-Voice-Studio-APK
           path: app/build/outputs/apk/debug/app-debug.apk

@@ -1,7 +1,8 @@
-# LWS Voice Studio — Android অ্যাপ (মোবাইল ভার্সন)
+# Krittika Voice Studio — Android অ্যাপ (মোবাইল ভার্সন)
 
-Windows-এর **LWS Voice Studio Portable**-এর হুবহু মোবাইল ভার্সন। `studio.py`
-Windows ZIP থেকে **এক লাইনও বদলানো হয়নি** — সব ফিচার একই:
+**Krittika Studio**-র অ্যান্ড্রয়েড অ্যাপ — **Krittika Voice Studio**। ভিত্তি Windows-এর
+LWS Voice Studio Portable; `studio.py` **এক লাইনও বদলানো হয়নি** — সব ফিচার একই,
+আর UI সম্পূর্ণ ক্লিন (শুধু Krittika Studio ব্র্যান্ডিং):
 
 - সব ভয়েস (বাংলা, English, हिन्दी) — ফ্রি Microsoft নিউরাল ভয়েস (edge-tts)
 - Emotion, Insert Pause, ভয়েস Preview, History, থিম
@@ -9,7 +10,7 @@ Windows ZIP থেকে **এক লাইনও বদলানো হয়�
 - Google ব্যাকআপ ভয়েস
 - **Fish Audio** — API Key, Test Key, Model ID, ভয়েস Clone (Windows-এর মতোই)
 - Video → Audio (বান্ডেল করা FFmpeg দিয়ে, Windows-এর মতো একই ফরম্যাট: MP3/WAV/M4A/OGG)
-- MP3 + SRT ডাউনলোড → ফোনের **Downloads/LWSVoiceStudio** ফোল্ডারে সেভ হয়
+- MP3 + SRT ডাউনলোড → ফোনের **Downloads/KrittikaVoiceStudio** ফোল্ডারে সেভ হয়
 
 অ্যাপটা **ব্রাউজার নয়** — নিজস্ব ফুল-স্ক্রিন অ্যাপ উইন্ডোয় UI চলে, ঠিক Windows-এর
 .exe-এর মতো।
@@ -57,12 +58,12 @@ git push -u origin main
 - কাজ শেষে সবুজ ✓ দেখাবে।
 
 ### ৫. APK ডাউনলোড করুন
-- Actions → সফল ওয়ার্কফ্লো → নিচে **Artifacts** → **LWS-Voice-Studio-APK** → Download
+- Actions → সফল ওয়ার্কফ্লো → নিচে **Artifacts** → **Krittika-Voice-Studio-APK** → Download
 - ফোনে খুললে .zip আসবে; আনজিপ করে `app-debug.apk` বের করে ট্যাপ করে ইনস্টল করুন।
 - "Unknown sources / এই উৎস থেকে ইনস্টল" অনুমতি দিন — ইনস্টল হয়ে যাবে।
-- **পুরনো ভার্সন (v1.0) ইনস্টল থাকলে আগে সেটি আনইনস্টল করুন** (ডিবাগ-সাইন
-  আলাদা হওয়ায় সরাসরি আপডেট বসবে না)। v1.1 থেকে লোগো নতুন, ffmpeg fix ও
-  আরও কিছু স্থিতিশীলতার উন্নতি আছে।
+- **পুরনো LWS Voice Studio অ্যাপ থাকলে আনইনস্টল করে দিন** — নতুন প্যাকেজ
+  `com.krittika.voicestudio`। v2.0 থেকে ফিক্সড সাইনিং কী, তাই এরপরের
+  আপডেটগুলো সরাসরি বসবে।
 - অ্যাপ খুলুন → লোগো ট্যাপ → ভয়েস বানানো শুরু!
 
 ---
@@ -81,6 +82,7 @@ LWS-Voice-Studio-Android/
 │     │  └─ main.py             # শুধু লঞ্চার: ফোল্ডার/পোর্ট/ffmpeg PATH ঠিক করে
 │     └─ assets/                # ffmpeg (CI-তে তৈরি), silence_*.mp3, profile.jpg
 ├─ scripts/build-ffmpeg.sh      # static FFmpeg (arm64) + libmp3lame + libvorbis বিল্ড
+├─ scripts/make-icon.py         # নতুন মাইক লোগো + adaptive icon জেনারেটর
 ├─ .github/workflows/build-apk.yml  # ক্লাউডে অটো-বিল্ড
 └─ README.md
 ```
@@ -90,7 +92,7 @@ LWS-Voice-Studio-Android/
 - **ফিচার ১০০% একই** — `studio.py` SHA-256 মিলিয়ে Windows ফাইলের সাথে হুবহু কপি করা হয়েছে।
 - **ভয়েস ও প্রিভিউতে ইন্টারনেট লাগে** (Windows-এর মতোই)। লেখা edge-tts/Fish-এ যায়।
 - **Video → Audio স্থানীয়ভাবে** — অ্যাপের ভেতরের FFmpeg দিয়ে, কোনো ইন্টারনেট লাগে না।
-- MP3/SRT অ্যাপের ভেতরে `Downloads/LWSVoiceStudio/` ফোল্ডারে সেভ হয়।
+- MP3/SRT অ্যাপের ভেতরে `Downloads/KrittikaVoiceStudio/` ফোল্ডারে সেভ হয়।
 - Fish Audio-র API Key/Model ID অ্যাপের নিজস্ব স্টোরেজে সেভ হয় (Windows-এর
   `%LOCALAPPDATA%`-এর মতো)।
 - প্রথম চালুতে অল্পক্ষণ "চালু হচ্ছে"-এর মতো থাকতে পারে — এক-দুই সেকেন্ডে UI খুলবে।
@@ -113,4 +115,4 @@ Android Studio দিয়ে এই ফোল্ডার খুলুন → 
 ---
 
 **লাইসেন্স/কৃতজ্ঞতা:** edge-tts (GPL-3.0), FFmpeg (GPL, লাইসেন্স নোটিশ `app/src/main/assets/Notices/`-এ),
-সফটওয়্যারের মূল নির্মাতা: Learn With Shohagh।
+মূল সফটওয়্যার: LWS Voice Studio Portable (GPL)।

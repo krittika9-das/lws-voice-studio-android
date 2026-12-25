@@ -1,4 +1,4 @@
-package com.lws.voicestudio;
+package com.krittika.voicestudio;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -33,7 +33,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private static final String TAG = "LWSVoiceStudio";
+    private static final String TAG = "KrittikaVoiceStudio";
     private static final int FILE_CHOOSER_REQUEST = 1;
     private static final int STORAGE_PERMISSION_REQUEST = 2;
 
@@ -153,8 +153,8 @@ public class MainActivity extends Activity {
                         "background:linear-gradient(135deg,#4c3de2,#8b3df0);color:#fff}" +
                         ".m{font-size:64px;margin-bottom:14px}.t{font-size:22px;font-weight:800}" +
                         ".s{margin-top:10px;opacity:.85;font-size:15px}</style></head>" +
-                        "<body><div class='m'>🎙️</div><div class='t'>LWS Voice Studio</div>" +
-                        "<div class='s'>চালু হচ্ছে…</div></body></html>",
+                        "<body><div class='m'>🎙️</div><div class='t'>Krittika Voice Studio</div>" +
+                        "<div class='s'>Krittika Studio</div></body></html>",
                 "text/html", "utf-8", null);
 
         // Start Python + the local server off the UI thread so the app
@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
                     String msg = android.text.TextUtils.htmlEncode(String.valueOf(t));
                     webView.loadDataWithBaseURL(null,
                             "<html><body style='font-family:sans-serif;padding:24px'>" +
-                                    "<h3>LWS Voice Studio could not start</h3>" +
+                                    "<h3>Krittika Voice Studio could not start</h3>" +
                                     "<pre style='white-space:pre-wrap'>" + msg + "</pre>" +
                                     "</body></html>",
                             "text/html", "utf-8", null);
@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
                 saveToDownloads(filename, mime, bytes);
                 final String name = filename;
                 runOnUiThread(() -> Toast.makeText(this,
-                        "সেভ হয়েছে: Downloads/LWSVoiceStudio/" + name,
+                        "সেভ হয়েছে: Downloads/KrittikaVoiceStudio/" + name,
                         Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 Log.e(TAG, "download failed", e);
@@ -306,7 +306,7 @@ public class MainActivity extends Activity {
             values.put(MediaStore.Downloads.MIME_TYPE,
                     mimeType == null ? "application/octet-stream" : mimeType);
             values.put(MediaStore.Downloads.RELATIVE_PATH,
-                    Environment.DIRECTORY_DOWNLOADS + "/LWSVoiceStudio");
+                    Environment.DIRECTORY_DOWNLOADS + "/KrittikaVoiceStudio");
             Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
             if (uri == null) throw new Exception("MediaStore insert failed");
             try (OutputStream output = getContentResolver().openOutputStream(uri)) {
@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
             }
         } else {
             File dir = new File(Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS), "LWSVoiceStudio");
+                    Environment.DIRECTORY_DOWNLOADS), "KrittikaVoiceStudio");
             if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir failed");
             try (FileOutputStream output = new FileOutputStream(new File(dir, display))) {
                 output.write(bytes);
