@@ -51,7 +51,7 @@
       while (s.length > limit) {
         var cut = s.lastIndexOf(',', limit - 1);
         if (!(cut > 60)) cut = s.lastIndexOf(' ', limit - 1);
-        if (cut <= 0) cut = limit;
+        if (cut <= 0) cut = limit - 1;
         var piece = s.slice(0, cut + 1).trim();
         s = s.slice(cut + 1).trim();
         if (cur && cur.length + piece.length + 1 > limit) { chunks.push(cur); cur = piece; }

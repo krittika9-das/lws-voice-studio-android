@@ -467,6 +467,10 @@ footer {
 .noscript { max-width: 600px; margin: 30px auto; padding: 16px; text-align: center; border: 2px solid var(--bad); border-radius: 14px; }
 
 /* ------------------------------------------------------------ small phones */
+@media (max-width: 720px) {
+  /* On phones let the header scroll away — gives the editor the full screen. */
+  .topbar { position: static; }
+}
 @media (max-width: 420px) {
   body { font-size: 15px; }
   .wrap { padding: 8px 10px 24px; }
