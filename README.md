@@ -1,6 +1,6 @@
-# Krittika Voice Studio — Android অ্যাপ (v3.0 · Indian & Hindu)
+# Krittika Voice Studio — Android অ্যাপ + ওয়েব অ্যাপ (v3.0 · Indian & Hindu)
 
-**Krittika Studio**-র অ্যান্ড্রয়েড অ্যাপ — **Krittika Voice Studio**। ভিত্তি Windows-এর
+**Krittika Studio**-র অ্যান্ড্রয়েড অ্যাপ ও ব্রাউজার-ওয়েবসাইট — **Krittika Voice Studio**। ভিত্তি Windows-এর
 LWS Voice Studio Portable; `studio.py` **এক লাইনও বদলানো হয়নি** — সব কিছু runtime-এ
 যোগ করা, আর UI সম্পূর্ণ ক্লিন ও **ভারতীয় / হিন্দু (Indian & Hindu)** রূপে সাজানো।
 
@@ -65,6 +65,34 @@ LWS Voice Studio Portable; `studio.py` **এক লাইনও বদলান�
 
 ---
 
+## 🌐 ওয়েবসাইট ভার্সন (ব্রাউজারেই চলে — GitHub Pages)
+
+👉 **https://krittika9-das.github.io/lws-voice-studio-android/**
+
+ফোন বা কম্পিউটারের ব্রাউজারে সরাসরি খুলুন — **কোনো ইনস্টল, লগইন বা API Key লাগে না**।
+অ্যান্ড্রয়েড অ্যাপের মতোই একই UI, ভারতীয়/হিন্দু কণ্ঠ ও ফিচার:
+
+- **২১টি Indian & Hindu কণ্ঠ** (বাংলা বাংলাদেশ/ভারত, Indian English, US/UK English, हिन्दी) —
+  নমস্কার/नमस्ते প্রিভিউসহ; **১২টি Emotion**, Speed −৫০…+৫০% ও Pitch −২০…+২০ Hz
+- **এক কণ্ঠ ও ডায়ালগ মোড** — ২০ স্পিকার পর্যন্ত, `S1:`/`S2:` বা নাম দিয়ে (`মেঘনা:`, `অর্জুন:`),
+  প্রতিটি কণ্ঠের ⚙️ **প্রিসেট**, `[pause=500]` বিরতি, **শব্দ → উচ্চারণ অভিধান**
+- **🎵 বাঁশি / মন্দিরের ঘণ্টা BGM + Auto Ducking + ✨ Studio Clear** — সম্পূর্ণ ব্রাউজারেই
+  (Web Audio + bundled `lamejs`), নিজের মিউজিকও আপলোড করা যায় (≤ ২৫ MB); শুধু ভয়েস হলে
+  রি-এনকোড ছাড়াই সাথে সাথে MP3 তৈরি
+- **হিস্ট্রি (IndexedDB, সর্বশেষ ৩০টি)** — শোনা, শেয়ার, নাম বদল, MP3/SRT ডাউনলোড, ডিলিট;
+  **📤 Share** (ফোনের Share Sheet), **💾 ব্যাকআপ/রিস্টোর**, **📂 TXT/MD ইমপোর্ট**, ড্রাফট অটো-সেভ
+- **🐟 Fish Audio (ঐচ্ছিক)** — নিজের API Key ও ৩২-অক্ষরের Voice Model ID দিয়ে নিজস্ব/ক্লোন করা
+  কণ্ঠ; কী শুধু আপনার ব্রাউজারে (localStorage) থাকে
+- **ফ্রি কণ্ঠের ইঞ্জিন:** পাবলিক Edge-TTS রিলে (Hugging Face Space) — ভয়েস তৈরি ছাড়া
+  মিক্স/Clear ইন্টারনেট ছাড়াই কাজ করে। রিলে ব্যস্ত/বন্ধ থাকলে একটু পরে “🔄 আবার যাচাই”
+  চাপুন বা Fish Audio কী ব্যবহার করুন। রিলে একটি তৃতীয় পক্ষের ফ্রি সার্ভিস — এর সীমা/উপলব্ধতা
+  আমাদের নিয়ন্ত্রণে নয়।
+
+> 🔒 স্ক্রিপ্ট, সেটিংস, হিস্ট্রি, মিউজিক—সব আপনার ব্রাউজারেই থাকে। ভয়েস তৈরি করতে লেখা
+> পাবলিক TTS রিলে বা (কী দিলে) Fish Audio-তে পাঠানো হয়। সোর্স ফাইল: `docs/`।
+
+---
+
 ## ⚙️ APK নিজে বিল্ড করতে (GitHub Actions — কোনো PC লাগে না)
 
 1. GitHub-এ নতুন রিপোজিটরি বানান (`lws-voice-studio-android`), README যোগ করবেন না।
@@ -103,6 +131,7 @@ LWS-Voice-Studio-Android/
 │     │  └─ main.py             # লঞ্চার: ফোল্ডার/পোর্ট/ffmpeg/SSL
 │     ├─ assets/                # silence_*.mp3, profile.jpg, music/bansuri.mp3, music/temple.mp3
 │     └─ res/                   # গেরুয়া ॐ-দিয়া আইকন, strings, colors
+├─ docs/                        # ★ ওয়েবসাইট (GitHub Pages, static): index.html, css/, js/, assets/, vendor/
 ├─ scripts/
 │  ├─ build-ffmpeg.sh           # static FFmpeg (arm64) + libmp3lame + libvorbis
 │  ├─ make-icon.py              # ॐ + দিয়া + ধ্বনি-তরঙ্গ আইকন জেনারেটর (Pillow+numpy)

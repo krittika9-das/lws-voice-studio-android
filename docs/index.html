@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="saffron">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c95a0c">
+  <meta name="description" content="Krittika Voice Studio — Web Edition: ভারতীয় ও হিন্দু কণ্ঠে বাংলা, হিন্দি ও ইংরেজি ভয়েস ওভার, ডায়ালগ, ব্যাকগ্রাউন্ড মিউজিক ও Studio Clear — সরাসরি ব্রাউজারে, বিনামূল্যে।">
+  <title>Krittika Voice Studio — Web · भारतीय स्वर</title>
+  <link rel="icon" type="image/png" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">মূল অংশে যান</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo-192.png" width="52" height="52" alt="Krittika Voice Studio ॐ logo">
+      <div class="brand-txt">
+        <h1>Krittika Voice Studio <span class="webpill">Web</span></h1>
+        <p>🕉️ भारतीय स्वर · Indian &amp; Hindu Voice Studio</p>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="লিংক">
+      <a class="btn ghost sm" id="apkLink" href="https://github.com/krittika9-das/lws-voice-studio-android/releases/latest" target="_blank" rel="noopener">⬇️ Android অ্যাপ</a>
+      <a class="btn ghost sm" href="https://github.com/krittika9-das/lws-voice-studio-android" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn ghost sm" id="themeBtn" type="button" title="থিম বদলান" aria-label="থিম বদলান">🌙 রাত</button>
+    </nav>
+  </header>
+
+  <div class="hero-chips" aria-hidden="true">
+    <span>🇮🇳 ২১টি Indian &amp; Hindu কণ্ঠ</span>
+    <span>🪔 বিনামূল্যে · লগইন নেই</span>
+    <span>🎭 ২০ স্পিকার ডায়ালগ</span>
+    <span>🎵 বাঁশি ও মন্দির-ঘণ্টা BGM</span>
+    <span>✨ Studio Clear</span>
+  </div>
+
+  <main id="main" class="wrap">
+    <!-- ══════════ ENGINE STATUS ══════════ -->
+    <section class="card engine" id="engineCard" aria-live="polite">
+      <div class="engine-row">
+        <span class="dot wait" id="engineDot"></span>
+        <div class="engine-txt">
+          <b id="engineText">ফ্রি ভয়েস ইঞ্জিন যাচাই হচ্ছে…</b>
+          <small id="engineNote">ভয়েস তৈরি হতে ইন্টারনেট লাগে। ফ্রি কণ্ঠগুলো পাবলিক Edge-TTS রিলে (Hugging Face Space) দিয়ে চলে; চাইলে নিজের Fish Audio কী-ও ব্যবহার করতে পারেন।</small>
+        </div>
+        <button class="btn ghost sm" id="engineRecheck" type="button">🔄 আবার যাচাই</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- ══════════ MAIN COLUMN ══════════ -->
+      <div class="col-main">
+
+        <!-- SCRIPT -->
+        <section class="card" id="scriptCard">
+          <div class="card-head">
+            <h2>📜 স্ক্রিপ্ট এডিটর <span class="tag">भारतीय स्वर</span></h2>
+            <small>ভারতীয় ও হিন্দু কণ্ঠে আপনার লেখা শুনুন</small>
+          </div>
+
+          <div class="seg" role="group" aria-label="মোড">
+            <button type="button" class="seg-btn active" id="modeSingle" data-mode="single" aria-pressed="true">🎙️ এক কণ্ঠ</button>
+            <button type="button" class="seg-btn" id="modeDialogue" data-mode="dialogue" aria-pressed="false">🎭 ডায়ালগ</button>
+          </div>
+
+          <div class="examples" id="examplesSingle">
+            <span class="ex-label">উদাহরণ:</span>
+            <button type="button" class="chip" data-example="bnSingle">🇧🇩 বাংলা</button>
+            <button type="button" class="chip" data-example="hindi">🇮🇳 हिन्दी</button>
+            <button type="button" class="chip" data-example="english">🇬🇧 English</button>
+          </div>
+          <div class="examples" id="examplesDialogue" hidden>
+            <span class="ex-label">উদাহরণ:</span>
+            <button type="button" class="chip" data-example="dialogue">🇧🇩 বাংলা ডায়ালগ</button>
+            <button type="button" class="chip" data-example="hindiDialogue">🇮🇳 हिन्दी डायलॉग</button>
+          </div>
+
+          <label class="sr-only" for="script">স্ক্রিপ্ট</label>
+          <textarea id="script" rows="9" spellcheck="false" autocomplete="off" placeholder="এখানে আপনার বাংলা, हिन्दी বা English স্ক্রিপ্ট লিখুন..."></textarea>
+          <p class="hint" id="scriptHelp"></p>
+
+          <div class="toolbar">
+            <button type="button" class="btn ghost sm" id="insertPause" title="কার্সরের জায়গায় অর্ধেক সেকেন্ডের বিরতি বসান">⏸️ [pause=500] যোগ করুন</button>
+            <button type="button" class="btn ghost sm" id="importBtn" title="TXT বা MD ফাইল থেকে স্ক্রিপ্ট আনুন">📂 TXT/MD ইমপোর্ট</button>
+            <input type="file" id="importFile" accept=".txt,.md,text/plain,text/markdown" hidden>
+            <button type="button" class="btn ghost sm danger" id="clearScript">🧹 খালি করুন</button>
+          </div>
+
+          <div class="meta-row">
+            <span id="scriptStats">অক্ষর: ০ · শব্দ: ০ · আনুমানিক সময় ~০:০০</span>
+            <span class="draft-badge" id="draftBadge" aria-live="polite">✓ ড্রাফট সেভ হয়েছে</span>
+          </div>
+        </section>
+
+        <!-- VOICE & EMOTION -->
+        <section class="card" id="voiceCard">
+          <div class="card-head">
+            <h2>🎙️ কণ্ঠ ও ভাব</h2>
+            <small>নমস্কার প্রিভিউসহ ভারতীয় ও হিন্দু ভয়েস</small>
+          </div>
+
+          <!-- single mode -->
+          <div id="singleVoiceBox">
+            <label class="field-label" for="voiceSel">ভয়েস বাছুন</label>
+            <select id="voiceSel" class="select big"></select>
+            <div class="voice-info" id="voiceInfo"></div>
+          </div>
+
+          <!-- dialogue mode -->
+          <div id="dialogueVoiceBox" hidden>
+            <p class="hint">প্রতিটি লাইনের শুরুতে স্পিকার লিখুন — <code>S1:</code>, <code>S2:</code> অথবা কণ্ঠের নাম (<code>মেঘনা:</code>, <code>অর্জুন:</code>, <code>Arjun:</code>)। নাম না দেওয়া লাইন আগের স্পিকারই বলবে। সর্বোচ্চ ২০ স্পিকার।</p>
+            <div id="speakers" class="speakers"></div>
+            <div class="row between">
+              <button type="button" class="btn ghost sm" id="addSpeaker">➕ স্পিকার যোগ করুন</button>
+              <span class="hint" id="speakerCount">২ / ২০</span>
+            </div>
+
+            <div id="presetPanel" class="preset-panel" hidden>
+              <div class="row between">
+                <b id="presetTitle">⚙️ প্রিসেট</b>
+                <button type="button" class="icon-btn" id="presetClose" aria-label="প্রিসেট বন্ধ করুন" title="বন্ধ করুন">✕</button>
+              </div>
+              <p class="hint">এই কণ্ঠের জন্য নিজের Speed, Pitch ও Emotion সেভ করুন — ডায়ালগে এই কণ্ঠের লাইনে গ্লোবাল সেটিংসের বদলে এই প্রিসেট কাজ করবে।</p>
+              <div class="slider-row">
+                <label for="presetRate">Speed <b id="presetRateVal">+0%</b></label>
+                <input type="range" id="presetRate" min="-50" max="50" step="1" value="0">
+              </div>
+              <div class="slider-row">
+                <label for="presetPitch">Pitch <b id="presetPitchVal">+0 Hz</b></label>
+                <input type="range" id="presetPitch" min="-20" max="20" step="1" value="0">
+              </div>
+              <label class="field-label" for="presetEmo">Emotion (ভাব)</label>
+              <select id="presetEmo" class="select"></select>
+              <div class="row gap wrap">
+                <button type="button" class="btn primary sm" id="presetSave">💾 প্রিসেট সেভ করুন</button>
+                <button type="button" class="btn ghost sm" id="presetDelete">🗑️ প্রিসেট মুছুন</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="sub" id="globalBox" open>
+            <summary id="globalSummary">🎚️ গ্লোবাল সেটিংস — Speed, Pitch, Emotion</summary>
+            <div class="slider-row">
+              <label for="rate">Speed (গতি) <b id="rateVal">+0%</b></label>
+              <input type="range" id="rate" min="-50" max="50" step="1" value="0">
+              <div class="range-ends"><span>−৫০% ধীর</span><span>+৫০% দ্রুত</span></div>
+            </div>
+            <div class="slider-row">
+              <label for="pitch">Pitch (স্বর) <b id="pitchVal">+0 Hz</b></label>
+              <input type="range" id="pitch" min="-20" max="20" step="1" value="0">
+              <div class="range-ends"><span>−২০ গম্ভীর</span><span>+২০ চড়া</span></div>
+            </div>
+            <div class="slider-row">
+              <label for="emotion">Emotion (ভাব)</label>
+              <select id="emotion" class="select"></select>
+            </div>
+            <div class="row between wrap gap">
+              <span class="hint" id="globalHint">ভাব বদলালে Speed, Pitch ও Volume স্বয়ংক্রিয়ভাবে বদলে যায় (যেমন Shouting = জোরে ও দ্রুত)।</span>
+              <button type="button" class="btn ghost sm" id="resetSliders">↺ রিসেট</button>
+            </div>
+          </details>
+
+          <div class="preview-row">
+            <button type="button" class="btn tonal" id="previewBtn">▶️ প্রিভিউ শুনুন</button>
+            <span class="note" id="previewNote" aria-live="polite">নির্বাচিত কণ্ঠের নমস্কার প্রিভিউ শুনুন</span>
+          </div>
+          <audio id="previewAudio" hidden></audio>
+        </section>
+
+        <!-- GENERATE -->
+        <section class="card generate" id="genCard">
+          <div class="row gap wrap">
+            <button type="button" class="btn primary big" id="generateBtn">🎙️ ভয়েস তৈরি করুন</button>
+            <button type="button" class="btn ghost" id="cancelBtn" hidden>⏹ বাতিল করুন</button>
+          </div>
+
+          <div id="progressWrap" class="progress-wrap" hidden>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="row between"><span class="note" id="genStatus" aria-live="polite"></span><b id="progressPct">0%</b></div>
+          </div>
+
+          <div class="error-box" id="genError" role="alert" hidden></div>
+
+          <div id="resultBox" class="result" hidden>
+            <div class="row between wrap gap">
+              <h3 id="resultTitle">✨ আপনার অডিও তৈরি</h3>
+              <span class="saved-badge" id="resultSaved"></span>
+            </div>
+            <audio id="audioOut" controls preload="metadata"></audio>
+            <p class="result-meta" id="resultMeta"></p>
+            <div class="row gap wrap">
+              <button type="button" class="btn primary sm" id="dlMp3">📥 MP3 ডাউনলোড</button>
+              <button type="button" class="btn ghost sm" id="dlSrt">📝 SRT ডাউনলোড</button>
+              <button type="button" class="btn tonal sm" id="shareRes">📤 শেয়ার</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══════════ SIDE COLUMN ══════════ -->
+      <aside class="col-side">
+
+        <!-- BGM + CLEAR -->
+        <section class="card" id="bgmCard">
+          <div class="card-head">
+            <h2>🎵 মিউজিক ও ✨ Studio Clear</h2>
+            <small>ব্রাউজারেই মিক্স ও ক্লিন</small>
+          </div>
+
+          <label class="field-label" for="bgmSel">ব্যাকগ্রাউন্ড মিউজিক</label>
+          <select id="bgmSel" class="select">
+            <option value="none">🔇 কোনো না (শুধু ভয়েস)</option>
+            <option value="builtin:bansuri">🪈 বাঁশি (Bansuri) — ভারতীয়</option>
+            <option value="builtin:temple">🛕 মন্দিরের ঘণ্টা (Temple Bells)</option>
+          </select>
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn ghost sm" id="bgmUploadBtn">📁 নিজের মিউজিক আপলোড</button>
+            <input type="file" id="bgmFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac" hidden>
+            <button type="button" class="btn ghost sm danger" id="bgmDel" hidden>🗑️ মুছুন</button>
+          </div>
+          <p class="hint" id="bgmFileName" hidden></p>
+
+          <div class="slider-row">
+            <label for="bgmVol">মিউজিকের ভলিউম <b id="bgmVolVal">35%</b></label>
+            <input type="range" id="bgmVol" min="0" max="100" step="1" value="35">
+          </div>
+
+          <label class="check"><input type="checkbox" id="duck" checked> <span><b>Auto Ducking</b> — ভয়েস এলে মিউজিক নিজে নেমে যায়, ভয়েস শেষ হলে আবার ওঠে</span></label>
+          <label class="check"><input type="checkbox" id="clean"> <span><b>✨ Studio Clear</b> — নয়েজ ক্লিন (80 Hz–12 kHz) + লাউডনেস নরমালাইজ</span></label>
+
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn ghost sm" id="bgmPreviewBtn">▶️ মিউজিক প্রিভিউ</button>
+          </div>
+          <audio id="bgmPreviewAudio" loop hidden></audio>
+          <p class="hint">মিক্স বা Clear দিলে ভয়েস ৪৪.১ kHz স্টেরিও MP3-তে রি-এনকোড হয় (ফোনে কয়েক সেকেন্ড লাগতে পারে)। কিছু না দিলে ভয়েস সাথে সাথে তৈরি হয়।</p>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="card" id="historyCard">
+          <div class="card-head">
+            <h2>🗂️ হিস্ট্রি <span class="count-badge" id="histCount">০</span></h2>
+            <button type="button" class="btn ghost sm" id="histClear">🧹 সব মুছুন</button>
+          </div>
+          <p class="hint" id="histWarn" hidden>⚠️ এই ব্রাউজারে স্থায়ী স্টোরেজ নেই — হিস্ট্রি শুধু এই সেশনের জন্য থাকবে।</p>
+          <div id="histList" class="hist-list"></div>
+          <p class="hint" id="histEmpty">এখনো কিছু তৈরি হয়নি। প্রথম ভয়েস তৈরি করলেই সেটি এখানে সেভ থাকবে — শোনা, শেয়ার, নাম বদল ও ডাউনলোড করতে পারবেন।</p>
+        </section>
+
+        <!-- FISH AUDIO -->
+        <details class="card fold" id="fishCard">
+          <summary>🐟 Fish Audio (ঐচ্ছিক) — নিজের API Key ও Voice Model</summary>
+          <p class="hint">Fish Audio-র উন্নত/ক্লোন করা কণ্ঠ ব্যবহার করতে নিজের API Key ও Voice Model ID দিন। কী শুধু আপনার ব্রাউজারে (localStorage) থাকে এবং সরাসরি <code>api.fish.audio</code>-তে পাঠানো হয়।</p>
+
+          <label class="field-label" for="fishKey">API Key</label>
+          <input type="password" id="fishKey" class="input mono" autocomplete="off" spellcheck="false" placeholder="Fish Audio API Key পেস্ট করুন">
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn primary sm" id="fishKeySave">💾 কী সেভ করুন</button>
+            <button type="button" class="btn tonal sm" id="fishKeyCheck">🔍 কী যাচাই করুন</button>
+            <button type="button" class="btn ghost sm danger" id="fishKeyClear">🗑️ কী মুছুন</button>
+          </div>
+          <p class="note" id="fishKeyNote" aria-live="polite"></p>
+
+          <hr>
+          <label class="field-label" for="fishName">ভয়েসের নাম (ঐচ্ছিক)</label>
+          <input type="text" id="fishName" class="input" maxlength="30" placeholder="যেমন: আমার কণ্ঠ">
+          <label class="field-label" for="fishModel">Voice Model ID</label>
+          <input type="text" id="fishModel" class="input mono" maxlength="40" autocomplete="off" spellcheck="false" placeholder="৩২ অক্ষরের hex ID (খালি = Fish ডিফল্ট ভয়েস)">
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn primary sm" id="fishSave">💾 ভয়েস সেভ করুন</button>
+          </div>
+          <p class="note" id="fishNote" aria-live="polite"></p>
+          <p class="hint">⚠️ Fish API Key ও Voice Model ID ফোনে-পিসিতে localStorage-এ সাধারণ লেখা হিসেবে থাকে — কারও সাথে শেয়ার করবেন না। কী সেভ করলে ভয়েসের তালিকায় “🐟 Fish Audio” কণ্ঠ আসবে।</p>
+        </details>
+
+        <!-- PRONUNCIATION -->
+        <details class="card fold" id="pronCard">
+          <summary>🗣️ উচ্চারণ অভিধান</summary>
+          <p class="hint">শব্দ → উচ্চারণ শিখিয়ে দিন। TTS শুধু বদলানো উচ্চারণটি পড়বে, কিন্তু স্ক্রিপ্ট ও SRT-তে আগের বানানই থাকবে। যেমন: <code>নমস্কার</code> → <code>নমোস্কার</code>।</p>
+          <div id="pronList" class="pron-list"></div>
+          <p class="hint" id="pronEmpty">এখনো কোনো শব্দ যোগ করা হয়নি।</p>
+          <div class="row gap wrap small-top">
+            <input type="text" id="pronFrom" class="input grow" maxlength="60" placeholder="শব্দ (যেমন: নমস্কার)" aria-label="যে শব্দের উচ্চারণ বদলাবেন">
+            <span class="arrow">→</span>
+            <input type="text" id="pronTo" class="input grow" maxlength="120" placeholder="উচ্চারণ (যেমন: নমোস্কার)" aria-label="নতুন উচ্চারণ">
+          </div>
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn primary sm" id="pronAdd">➕ যোগ করুন</button>
+            <span class="note" id="pronNote" aria-live="polite"></span>
+          </div>
+        </details>
+
+        <!-- BACKUP -->
+        <details class="card fold" id="backupCard">
+          <summary>💾 ব্যাকআপ ও রিস্টোর</summary>
+          <p class="hint">ব্যাকআপে থাকে Fish API Key, Voice Model, ক্যারেক্টার প্রিসেট, উচ্চারণ অভিধান ও সেটিংস (হিস্ট্রির অডিও নয়)। অন্য ফোন/ব্রাউজারে নিতে JSON কপি বা ডাউনলোড করুন।</p>
+          <div class="row gap wrap">
+            <button type="button" class="btn tonal sm" id="backupCopy">📋 ব্যাকআপ কপি</button>
+            <button type="button" class="btn ghost sm" id="backupDownload">⬇️ ডাউনলোড</button>
+            <button type="button" class="btn ghost sm" id="backupRestoreFileBtn">📤 ফাইল থেকে রিস্টোর</button>
+            <input type="file" id="backupRestoreFile" accept=".json,application/json" hidden>
+          </div>
+          <label class="field-label" for="backupText">ব্যাকআপ JSON</label>
+          <textarea id="backupText" class="mono" rows="4" spellcheck="false" placeholder="এখানে ব্যাকআপ JSON পেস্ট করে নিচের বোতাম চাপুন, অথবা উপরের ‘ব্যাকআপ কপি’ চাপুন।"></textarea>
+          <div class="row gap wrap small-top">
+            <button type="button" class="btn primary sm" id="backupApply">♻️ পেস্ট করা ব্যাকআপ রিস্টোর করুন</button>
+            <span class="note" id="backupNote" aria-live="polite"></span>
+          </div>
+          <p class="hint">⚠️ ব্যাকআপ JSON-এ আপনার Fish API Key সাধারণ লেখা হিসেবে থাকে — কারও সাথে শেয়ার করবেন না।</p>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-brand">🕉️ <b>Krittika Voice Studio</b> — Web Edition v3.0 · भारतीय स्वर</div>
+    <p>আপনার স্ক্রিপ্ট, হিস্ট্রি ও সেটিংস আপনার ব্রাউজারেই থাকে। ভয়েস তৈরি করতে লেখা তৃতীয় পক্ষের ফ্রি TTS রিলে (Hugging Face Space) বা আপনার Fish Audio অ্যাকাউন্টে পাঠানো হয়; মিউজিক মিক্স ও Studio Clear সম্পূর্ণভাবে আপনার ব্রাউজারেই হয়।</p>
+    <p class="foot-links">
+      <a href="https://github.com/krittika9-das/lws-voice-studio-android" target="_blank" rel="noopener">GitHub রিপো</a> ·
+      <a id="apkLink2" href="https://github.com/krittika9-das/lws-voice-studio-android/releases/latest" target="_blank" rel="noopener">Android APK ডাউনলোড</a>
+    </p>
+    <p class="foot-fine">ভয়েস: Microsoft Edge নিউরাল ভয়েস (ফ্রি পাবলিক রিলে) ও Fish Audio (নিজের কী) · MP3 এনকোডার: lamejs (LGPL) · বাঁশি ও মন্দিরের ঘণ্টা: নিজস্ব সিন্থেসাইজড অডিও · Android অ্যাপের ওয়েব সংস্করণ</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">এই ওয়েব অ্যাপ ব্যবহার করতে ব্রাউজারে JavaScript চালু থাকা দরকার।</div></noscript>
+
+  <script src="vendor/lamejs.min.js"></script>
+  <script src="js/voices.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/text.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>
